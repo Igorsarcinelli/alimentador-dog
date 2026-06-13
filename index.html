@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🐶 Alimentador</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: sans-serif;
+      background: #fff8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 { color: #e67e22; font-size: 2em; margin-bottom: 10px; }
+    p  { color: #888; margin-bottom: 40px; }
+    button {
+      background: #e67e22;
+      color: white;
+      border: none;
+      padding: 24px 48px;
+      font-size: 1.4em;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+    button:hover:not(:disabled) { background: #ca6f1e; }
+    #msg {
+      margin-top: 30px;
+      font-size: 1.1em;
+      color: #555;
+      min-height: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐶 Alimentador Wi-Fi</h1>
+  <p>Clique para liberar a ração do seu pet</p>
+  <button id="btn" onclick="alimentar()">🍖 Alimentar agora</button>
+  <p id="msg"></p>
+
+  <script>
+    async function alimentar() {
+      const btn = document.getElementById('btn');
+      const msg = document.getElementById('msg');
+
+      btn.disabled = true;
+      msg.innerText = 'Enviando comando...';
+
+      try {
+        const res = await fetch('/api/alimentar', { method: 'POST' });
+        const data = await res.json();
+
+        if (res.ok) {
+          msg.innerText = '✅ Ração liberada! O servo vai abrir em segundos.';
+        } else {
+          msg.innerText = '❌ Erro: ' + data.error;
+        }
+      } catch (e) {
+        msg.innerText = '❌ Falha na conexão.';
+      }
+
+      setTimeout(() => {
+        btn.disabled = false;
+        msg.innerText = '';
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
